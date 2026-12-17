@@ -5,32 +5,32 @@ description: Install the Quark reverse proxy.
 
 import { Aside, Steps } from "@astrojs/starlight/components";
 
-You can install Quark by downloading the latest release or building it from source.
+You can install Quark by downloading the latest release or building it from source. Quark runs on Linux (with systemd) and FreeBSD.
 
 ## Get the latest release
 
 <Steps>
 
-1. Download the latest release from Github [just here](https://github.com/Goliworks/Quark/releases).
+1. Download the latest release for your system from [GitHub](https://github.com/Goliworks/Quark/releases).
 
-2. Extract the contents of the downloaded archive.
-
-    ```bash
-    tar -xvf quark-0.4.1-x86_64-linux.tar.gz
-    ```
-3. Go in the extracted archive.
+2. Extract the contents of the downloaded archive. Adapt the file name to the one you downloaded.
 
     ```bash
-    cd quark-0.4.1-x86_64-linux
+    tar -xvf quark-0.4.2-x86_64-linux.tar.gz
     ```
-
-4. Execute the installation script.
+3. Go to the extracted directory.
 
     ```bash
-    ./install.sh
+    cd quark-0.4.2-x86_64-linux
     ```
 
-5. Follows the instructions provided by the installer.
+4. Execute the installation script as root.
+
+    ```bash
+    sudo ./install.sh
+    ```
+
+5. Follow the instructions provided by the installer.
 
 6. Quark is installed and launched.
 
@@ -39,22 +39,31 @@ You can install Quark by downloading the latest release or building it from sour
 <Aside type="tip">
 The installer `./install.sh` can also be used to upgrade Quark from one version to another.
 Simply download the latest version of Quark and repeat the steps.
+Your `config.toml` is kept. Only `config.example.toml` is replaced.
 </Aside>
+
+To install Quark without starting it, for example to write your configuration first, run `sudo ./install.sh no-start`.
 
 ## After installation
 
-Quark will run immediately on the port `:80` after installation.
+Quark runs on port `:80` immediately after installation.
 
-You can can check it with:
+You can check it with:
 
 ```bash
+# Linux
 systemctl status quark
+
+# FreeBSD
+service quark status
 ```
 
 ## Uninstall Quark
 
-To uninstall Quark, go in the extracted archive and run the uninstall script.
+To uninstall Quark, go to the extracted directory and run the uninstall script as root.
 
 ```bash
-./uninstall.sh
+sudo ./uninstall.sh
 ```
+
+The script asks whether you also want to remove the configuration directory (`/etc/quark`), the logs (`/var/log/quark`) and the `quark` user.

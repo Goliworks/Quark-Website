@@ -1,6 +1,6 @@
 ---
 title: HTTP Headers
-description: Learn how to configure a reverse proxy in Quark
+description: Learn how to add, change and remove HTTP headers in Quark
 ---
 
 Quark allows you to manipulate HTTP headers at multiple levels, giving you fine-grained control over request and response headers. You can add, modify, or remove headers at the server, service, location, or file server level.
@@ -16,20 +16,36 @@ For proxy locations, you can manipulate both **request headers** (sent to the ba
 
 For file servers, you can only manipulate **response headers** (sent to the client when serving files).
 
+### Headers set by Quark
+
+Quark sets these headers on every request it sends to a backend:
+
+| Header              | Value                                          |
+| ------------------- | ---------------------------------------------- |
+| `Host`              | Host and port of the backend                   |
+| `X-Forwarded-For`   | IP address of the client                       |
+| `X-Forwarded-Host`  | Host requested by the client                   |
+| `X-Forwarded-Proto` | Protocol used by the client, `http` or `https` |
+
+They replace any value sent by the client. You can change or remove them with `request.set` and `request.del`.
+
+When Quark serves a file, it sets `Content-Type`. It doesn't send `Cache-Control`, `ETag` or `Last-Modified`, so set `Cache-Control` yourself to control caching.
+
+Header values are sent exactly as written. Variables are not supported.
+
 ### Server-level headers
 
 Headers defined at the server level apply to all services using that server:
 
 ```toml
 [servers.main.headers.locations]
-request.set."X-Forwarded-Proto" = "https"
+request.set."X-Environment" = "production"
 request.del = ["X-Custom-Header"]
 response.set."X-Server" = "Quark"
 response.del = ["Server"]
 
 [servers.main.headers.file_servers]
 set."X-Served-By" = "Quark"
-del = ["Server"]
 ```
 
 These headers apply to:
@@ -53,12 +69,12 @@ response.del = ["X-Powered-By"]
 
 [services.my_app.headers.file_servers]
 set."Cache-Control" = "public, max-age=3600"
-del = ["ETag"]
+del = ["X-Served-By"]
 ```
 
 Service-level headers override server-level headers if there's a conflict.
 
-### Location-level leaders
+### Location-level headers
 
 Headers can be defined for individual proxy locations:
 
@@ -67,7 +83,6 @@ Headers can be defined for individual proxy locations:
 source = "/api/*"
 target = "http://192.168.1.10:8080"
 headers.request.set."X-API-Key" = "secret-key"
-headers.request.set."X-Real-IP" = "$remote_addr"
 headers.request.del = ["Authorization"]
 headers.response.set."X-API-Version" = "v2"
 headers.response.del = ["X-Internal-Header"]
@@ -85,7 +100,7 @@ source = "/static/*"
 target = "/var/www/static"
 headers.set."Cache-Control" = "public, max-age=31536000, immutable"
 headers.set."X-Content-Type-Options" = "nosniff"
-headers.del = ["Server", "ETag"]
+headers.del = ["X-Served-By"]
 ```
 
 File server headers only affect response headers (you cannot modify request headers since there's no backend).
@@ -98,7 +113,9 @@ Headers cascade from the most general to the most specific level:
 2. Service-level (applies to all locations/file servers in that service)
 3. Location/File server-level (applies only to that specific route)
 
-More specific headers override more general ones. If a header is set at multiple levels, the most specific level wins.
+If a header is set at multiple levels, the most specific level wins. Use the same capitalization at every level.
+
+Removals add up: a header listed in `del` at any level is removed, even if a more specific level sets it.
 
 ```toml
 [servers.main.headers.locations]

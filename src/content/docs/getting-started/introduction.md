@@ -1,9 +1,9 @@
 ---
 title: What is Quark?
-description: Learn how to configure a reverse proxy in Quark
+description: Learn what Quark is and what it can do
 ---
 
-Quark is a fast reverse proxy and file server for Linux written in Rust. It combines the functionality of a reverse proxy with load balancing capabilities and static file serving in a single, efficient binary.
+Quark is a fast reverse proxy and file server for Linux and FreeBSD, written in Rust. It combines the functionality of a reverse proxy with load balancing capabilities and static file serving in a single, efficient binary.
 
 It serves as a modern alternative to traditional web server setups, offering:
 
@@ -12,6 +12,10 @@ It serves as a modern alternative to traditional web server setups, offering:
 - Static File Server: Serve files, static websites, and Single Page Applications directly
 
 All of this is configured through simple TOML configuration files, making it easy to set up and maintain.
+
+:::caution
+Quark is still in early development. Configuration options may change between releases, so check the release notes before you upgrade.
+:::
 
 ## Key features
 

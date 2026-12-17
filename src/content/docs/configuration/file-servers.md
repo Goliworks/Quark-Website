@@ -17,22 +17,22 @@ The `[[services.<name>.file_servers]]` section defines routes that serve static 
 
 - **Type**: `String`
 - **Required**: Yes
-- **Description**: The local filesystem path to serve. Can be either a directory (to serve multiple files) or a specific file (useful for SPAs). When targeting a directory, Quark automatically serves `index.html` if present when accessing the directory itself.
+- **Description**: The local filesystem path to serve. Can be either a directory (to serve multiple files) or a specific file (for SPAs: existing files are served, and every other request receives this file). When targeting a directory, Quark automatically serves `index.html` if present when accessing the directory itself.
 
 ### `authorized_dirs`
 
 - **Type**: `Array<String>`
 - **Required**: No
-- **Description**: List of directory patterns that control access and directory listing. By default, Quark does not allow directory browsing. When `authorized_dirs` is specified, matching directories become browsable with a file explorer interface. Patterns starting with `!` deny access. Rules are evaluated in order.
+- **Description**: List of directory patterns that control directory listing. By default, Quark does not allow directory browsing. When `authorized_dirs` is specified, matching directories become browsable with a file explorer interface. Patterns starting with `!` turn the listing off. They don't block access to the files. The most specific pattern wins.
 
 ### `custom_404`
 
 - **Type**: `String`
 - **Required**: No
-- **Description**: Path to a custom 404 error page to serve when a requested file is not found. Must be an absolute filesystem path to an HTML file.
+- **Description**: Path to a custom 404 error page to serve when a requested file is not found. Must be an absolute filesystem path to an HTML file. Ignored when `target` is a file.
 
 ### `headers`
 
 - **Type**: `Headers`
 - **Required**: No
-- **Description**: HTTP response header manipulation rules specific to this file server. Can only modify response headers (not request headers since there's no backend). These headers override service-level and server-level file server headers. See Headers reference for details.
+- **Description**: HTTP response header manipulation rules specific to this file server. Can only modify response headers (not request headers since there's no backend). These headers override service-level and server-level file server headers. See the [Headers reference](/configuration/headers) for details.

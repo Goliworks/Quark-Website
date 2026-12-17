@@ -1,26 +1,28 @@
 ---
 title: Redirections
-description: Learn how to configure a reverse proxy in Quark
+description: Learn how to configure redirections in Quark
 ---
 
 Quark supports HTTP redirections to automatically redirect clients from one URL to another. This is useful for migrating domains, enforcing URL patterns, or redirecting old URLs to new locations.
 
 ## Exact path redirection
 
-When a user visits `https://example.com/old-page/`, they will be redirected to `https://example.com/new-page/`.
+When a user visits `https://example.com/old-path/`, they will be redirected to `https://example.com/new-path`.
 By default, redirections use a 301 (Permanent) status code.
 
 ```toml
 [[services.my_site.redirections]]
 source = "/old-path/"
-target = "https://example.com/new-path/"
+target = "https://example.com/new-path"
 ```
 
 This configuration:
 
-- Matches: `/old-path/` exactly
+- Matches: `/old-path/` and `/old-path`
 - Does not match: `/old-path/page`, `/old-path/anything`
+- Does not match if the URL has a query string, such as `/old-path/?page=2`
 - The target URL replaces the source completely
+- A slash at the end of the target is removed
 
 ## Wildcard redirection
 
@@ -79,3 +81,5 @@ domain = "www.example.com"
 ```
 
 The redirection is automatic and permanent (301), preserving the full path and query string.
+
+If the service uses HTTPS, its certificate must cover both `example.com` and `www.example.com`.

@@ -6,7 +6,7 @@ import starlight from "@astrojs/starlight";
 export default defineConfig({
   integrations: [
     starlight({
-      title: "My Docs",
+      title: "Quark",
       logo: {
         light: "./src/assets/quark-logo-black.svg",
         dark: "./src/assets/quark-logo-white.svg",
@@ -51,6 +51,7 @@ export default defineConfig({
             { label: "File servers", slug: "configuration/file-servers" },
             { label: "Redirections", slug: "configuration/redirections" },
             { label: "Load Balancers", slug: "configuration/load-balancers" },
+            { label: "Headers", slug: "configuration/headers" },
           ],
         },
         {

@@ -1,6 +1,6 @@
 ---
 title: Configuration
-description: Configuration reference for locations
+description: Learn how Quark's configuration files work
 ---
 
 import { Aside } from "@astrojs/starlight/components";
@@ -41,9 +41,11 @@ import = [
 ]
 ```
 
+Paths can be absolute, or relative to the directory of the main configuration file.
+
 <Aside>
-  Only `services` and `loadbalancers` can be defined in external files. External
-  files cannot contain `global`, `servers`, or import sections
+  Only `services` and `loadbalancers` can be defined in external files. Quark
+  ignores `global`, `servers` and `import` in these files.
 </Aside>
 
 For detailed documentation of each section:
@@ -52,10 +54,37 @@ For detailed documentation of each section:
 - [Servers Reference](/configuration/servers)
 - [Services Reference](/configuration/services)
 - [Load Balancers Reference](/configuration/load-balancers)
+- [Headers Reference](/configuration/headers)
+
+## Applying changes
+
+Restart Quark after every change to the configuration:
+
+```bash
+sudo systemctl restart quark
+```
+
+If Quark doesn't start, the reason is in the service's journal:
+
+```bash
+sudo journalctl -u quark
+```
+
+Quark doesn't report parameters that it doesn't know. If a setting has no effect, check its spelling first.
+
+## Command-line options
+
+| Option           | Description                                                        |
+| ---------------- | ------------------------------------------------------------------ |
+| `--config`, `-c` | Path to the configuration file (default: `/etc/quark/config.toml`) |
+| `--logs`, `-l`   | Log directory. Takes priority over `path` in `[global.log]`        |
+| `--disable-logs` | Don't write log files                                              |
+
+`--logs` and `--disable-logs` only work if the configuration file contains a `[global.log]` section. The section can be empty.
 
 ## Hierarchy and Priority
 
-Quark's configuration follows a hierarchical model where more specific settings override more general ones.
+Services use the settings of their server, and headers can be set at several levels. When the same header is set more than once, the most specific level wins.
 
 ```
 Global Settings

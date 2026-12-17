@@ -3,7 +3,11 @@ title: Servers configuration
 description: Configuration reference for servers
 ---
 
-The `[servers.<name>]` section defines individual server instances with their own port configurations and settings. A default server named "main" is always created automatically, even if not explicitly defined in the configuration file.
+The `[servers.<name>]` section defines individual server instances with their own port configurations and settings.
+
+A server named `main` always exists, even if it's not in your configuration file. It uses port 80 for HTTP and port 443 for HTTPS. You only need to add a `[servers.main]` section if you want to change its settings.
+
+You can also define other servers, as long as each one uses different ports.
 
 ## Parameters
 
@@ -12,27 +16,27 @@ The `[servers.<name>]` section defines individual server instances with their ow
 - **Type**: `Integer`
 - **Required**: No
 - **Default**: `80`
-- **Description**: Port used for HTTP connections. This is where the server listens for incoming HTTP requests.
+- **Description**: Port used for HTTP connections. This is where the server listens for incoming HTTP requests. Each server must use a different port.
 
 ### `https_port`
 
 - **Type**: `Integer`
 - **Required**: No
 - **Default**: `443`
-- **Description**: Port used for HTTPS connections. This is where the server listens for incoming HTTPS requests when TLS is configured for services.
+- **Description**: Port used for HTTPS connections. This is where the server listens for incoming HTTPS requests when TLS is configured for services. Servers that use TLS must each have a different HTTPS port.
 
 ### `proxy_timeout`
 
 - **Type**: `Integer`
 - **Required**: No
 - **Default**: `60`
-- **Description**: Timeout in seconds for forwarding requests to backend servers. If a backend doesn't respond within this time, the request will fail with a timeout error.
+- **Description**: Timeout in seconds for forwarding requests to backend servers. If a backend doesn't respond within this time, the request will fail with a `504` error. This includes the time needed to send the request, so increase it if your users upload large files.
 
 ### `headers`
 
 - **Type**: `Headers`
 - **Required**: No
-- **Description**: HTTP header manipulation rules that apply to all services using this server. These headers are applied at the server level and can be overridden by service-level or location-level headers. See Headers reference for details.
+- **Description**: HTTP header manipulation rules that apply to all services using this server. These headers are applied at the server level and can be overridden by service-level or location-level headers. See the [Headers reference](/configuration/headers) for details.
 
 ## Examples
 
@@ -92,7 +96,7 @@ target = "http://192.168.1.20:9000"
 
 ## Notes
 
-- The `main` server is always available by default. If you don't define any servers, `main` will be created with default values.
+- The `main` server always listens on its HTTP port, even if no service uses it. If port 80 is already in use, set another `port` in `[servers.main]`.
 - Services without an explicit `server` parameter will automatically use the `main` server.
 - Multiple servers allow you to separate concerns, such as having different port configurations or timeout values for public-facing and internal services.
-- Server-level headers apply to all services that use this server but can be overridden at the service or location level. See Headers reference for the complete cascading behavior.
+- Server-level headers apply to all services that use this server but can be overridden at the service or location level. See the [Headers reference](/configuration/headers) for the complete cascading behavior.

@@ -5,7 +5,7 @@ description: How to start with Quark
 
 After you have installed Quark, the server is already running on port `:80`.
 
-If you go to your localhost, or your sever IP address, you will see the Quark welcome page.
+If you go to your localhost, or your server IP address, you will see the Quark welcome page.
 
 ## Simple configuration
 
@@ -16,12 +16,14 @@ If you are not familiar with the TOML format, you can read more about it [here](
 Once Quark is installed, you can access the main configuration file with the following command.
 
 ```bash
-vim /etc/quark/config.toml
+sudo vim /etc/quark/config.toml
 # You can, of course, use your favorite editor.
 ```
 
-If it's the first time you install Quark, the default configuration file should be blank.
+If it's the first time you install Quark, the default configuration file doesn't define any service.
 That's why the welcome page is displayed when you try to access your server.
+
+The same directory contains `config.example.toml`, which shows the available options.
 
 Here's an example of a very simple service.
 
@@ -38,7 +40,11 @@ target = "http://192.168.0.10:8888"
 Save the file and restart Quark with the following command.
 
 ```bash
-systemctl restart quark
+# Linux
+sudo systemctl restart quark
+
+# FreeBSD
+sudo service quark restart
 ```
 
 And now, you have a working Quark server! 🚀

@@ -17,11 +17,11 @@ The `[[services.<name>.redirections]]` section defines URL redirections that aut
 
 - **Type**: `String`
 - **Required**: Yes
-- **Description**: The destination URL to redirect to. Must be a complete URL including protocol and domain (e.g., `https://example.com/new-page/`). When the source uses a wildcard pattern, the matched suffix is automatically appended to this target.
+- **Description**: The destination URL to redirect to. Must be a complete URL including protocol and domain (e.g., `https://example.com/new-page`). When the source uses a wildcard pattern, the matched suffix is automatically appended to this target.
 
 ### `code`
 
-- **Type**: `String`
+- **Type**: `Integer`
 - **Required**: No
 - **Default**: `301`
-- **Description**: HTTP status code for the redirection. Supported values are `301` (permanent), `302` (temporary), `307` (temporary, preserves method), and `308` (permanent, preserves method).
+- **Description**: HTTP status code for the redirection. Supported values are `301` (permanent), `302` (temporary), `307` (temporary, preserves method), and `308` (permanent, preserves method). Any other value is replaced by `301`.

@@ -1,6 +1,6 @@
 ---
 title: Static file serving
-description: Learn how to configure a reverse proxy in Quark
+description: Learn how to serve static files with Quark
 ---
 
 Quark can serve static files directly from the filesystem, eliminating the need for a separate web server. This is ideal for hosting static websites, Single Page Applications (SPAs), or serving assets like images, CSS, and JavaScript files.
@@ -18,12 +18,16 @@ source = "/assets/*"
 target = "/var/www/assets"
 ```
 
-This configuration serves all files from `/var/www/assets` when accessing `example.com/assets/\*`.
+This configuration serves all files from `/var/www/assets` when accessing `example.com/assets/*`.
 
 For example:
 
 - Request: `https://example.com/assets/style.css`
 - Serves: `/var/www/assets/style.css`
+
+The files must be readable by the `quark` user, which Quark uses to serve requests.
+
+Files with spaces or accented characters in their name can't be served.
 
 ## Serving a static website
 
@@ -57,7 +61,7 @@ custom_404 = "/var/www/mysite/404.html"
 
 ## Single Page Application (SPA)
 
-SPAs require all routes to serve the same `index.html` file (for client-side routing):
+SPAs need every route to load the same `index.html` file (for client-side routing). To do this, target the file itself instead of its directory:
 
 ```toml
 [services.my_app]
@@ -68,7 +72,9 @@ source = "/*"
 target = "/var/www/spa/index.html"
 ```
 
-This configuration serves index.html for all requests, allowing your JavaScript framework (React, Vue, Angular, etc.) to handle routing.
+If the requested file exists in `/var/www/spa` (scripts, styles, images), Quark serves it. Every other request receives `index.html`, so your JavaScript framework (React, Vue, Angular, etc.) can handle routing.
+
+The `index.html` file must exist when Quark starts. `custom_404` has no effect in this mode.
 
 ## Directory access Control
 
@@ -81,16 +87,18 @@ If you want to enable directory browsing (showing a file explorer interface), yo
 source = "/files/*"
 target = "/var/www/files"
 authorized_dirs = [
-  "/*",                    # Allow all paths by default
-  "!/private/*",           # Deny access to /private/ directory
-  "!/others/*",             # Deny access to /others/ directory
+  "/*",          # Show the content of all directories
+  "!/private/*", # Except /private/ and its subdirectories
+  "!/others/*",  # Except /others/ and its subdirectories
 ]
 ```
 
 With this configuration:
 
 - Users can browse directories and see their contents (file explorer view)
-- Access to /private/ and /admin/ directories is blocked
-- Individual files can still be accessed directly by their URL
+- The content of `/private/` and `/others/` is not listed (403 Forbidden)
+- Individual files can still be accessed directly by their URL, including in `/private/` and `/others/`
+
+The most specific pattern wins, whatever the order of the list. Without `/*`, a pattern only applies to that exact directory.
 
 **Important:** If you don't specify authorized_dirs, directories cannot be browsed, but individual files can still be accessed if you know their exact path.

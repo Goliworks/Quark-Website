@@ -1,6 +1,6 @@
 ---
 title: TLS/HTTPS
-description: Learn how to configure a reverse proxy in Quark
+description: Learn how to enable HTTPS in Quark
 ---
 
 Quark provides built-in HTTPS support with automatic HTTP to HTTPS redirection. HTTPS is configured at the service level and works with reverse proxy, load balancing, and static file serving.
@@ -21,10 +21,22 @@ With this configuration:
 - HTTPS is available on port 443 (default)
 - HTTP/2 is automatically enabled for HTTPS connections
 
+### Certificate requirements
+
+- The certificate file must be in PEM format and contain the full chain: your certificate first, then the intermediate certificates.
+- The domain must be in the certificate's Subject Alternative Names (SAN). Quark ignores the Common Name (CN).
+- Quark reads both files as root, so the private key can stay readable by root only.
+
+### Certificate renewal
+
+On Linux, Quark watches the certificate files and loads the new version a few seconds after they change. You don't need to restart it. This also works with symbolic links, such as the ones created by Let's Encrypt clients.
+
+Restart Quark if the new certificate covers additional domains. On FreeBSD, restart it after every renewal.
+
 ### Automatic HTTP to HTTPS redirection
 
 By default, Quark automatically redirects HTTP requests to HTTPS when TLS is configured.
-When a user visits `http://example.com`, they are automatically redirected to `https://example.com`.
+When a user visits `http://example.com`, they are automatically redirected to `https://example.com` with a 308 (Permanent) status code.
 
 To disable automatic redirection:
 
@@ -119,4 +131,4 @@ source = "/*"
 target = "http://192.168.1.30:3000"
 ```
 
-A wildcard certificate for `*.example.com` can secure any subdomain under `example.com`.
+A wildcard certificate for `*.example.com` covers one level of subdomains: `app.example.com` is covered, but `example.com` and `v1.api.example.com` are not.
