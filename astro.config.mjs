@@ -4,6 +4,7 @@ import starlight from "@astrojs/starlight";
 
 // https://astro.build/config
 export default defineConfig({
+  site: "https://getquark.org",
   integrations: [
     starlight({
       title: "Quark",
@@ -83,6 +84,26 @@ export default defineConfig({
             href: '/favicon-dark.svg',
             media: '(prefers-color-scheme: dark)',
           },
+        },
+        {
+          tag: 'meta',
+          attrs: { property: 'og:image', content: 'https://getquark.org/quark-banner.png' },
+        },
+        {
+          tag: 'meta',
+          attrs: { property: 'og:image:width', content: '1000' },
+        },
+        {
+          tag: 'meta',
+          attrs: { property: 'og:image:height', content: '417' },
+        },
+        {
+          tag: 'meta',
+          attrs: { property: 'og:image:alt', content: 'Quark, a reverse proxy and web server' },
+        },
+        {
+          tag: 'meta',
+          attrs: { name: 'twitter:image', content: 'https://getquark.org/quark-banner.png' },
         },
       ],
     }),
